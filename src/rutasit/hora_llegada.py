@@ -3,6 +3,7 @@
 Función pura: la hora actual entra como parámetro. Reutiliza las reglas ya aprobadas:
 minutos sobre la ruta de rutasit.llegada (issue #2) y los 30 s de "sin señal" de RF-01.
 """
+import math
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -46,8 +47,16 @@ def lectura_vigente(lectura, ahora: datetime) -> bool:
     return (ahora - lectura.recibida).total_seconds() <= SEGUNDOS_SIN_SENAL
 
 
+def _validar_entradas(km_paradero, ahora) -> None:
+    if not isinstance(km_paradero, (int, float)) or not math.isfinite(km_paradero) or km_paradero < 0:
+        raise ValueError(f"El km del paradero debe ser un número finito mayor o igual a 0 (recibido: {km_paradero!r})")
+    if ahora.tzinfo is None or ahora.utcoffset() is None:
+        raise ValueError("'ahora' debe tener zona horaria (America/Lima, UTC-5)")
+
+
 def estimar_hora_llegada(lecturas, km_paradero: float, ahora: datetime) -> HoraLlegada:
     """Próximo bus que llega al paradero, con la hora estimada HH:MM y los buses sin señal."""
+    _validar_entradas(km_paradero, ahora)
     validas = [lec for lec in lecturas if placa_valida(lec.placa)]
     if not validas:
         return HoraLlegada(False, SIN_BUSES)
