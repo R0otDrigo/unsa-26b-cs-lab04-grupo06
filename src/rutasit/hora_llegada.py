@@ -41,7 +41,7 @@ def placa_valida(placa) -> bool:
 
 
 def lectura_vigente(lectura, ahora: datetime) -> bool:
-    """True si la lectura tiene placa válida, km, velocidad y llegó hace SEGUNDOS_SIN_SENAL o menos (RF-01)."""
+    """True si tiene placa válida, km, velocidad y llegó hace SEGUNDOS_SIN_SENAL o menos (RF-01)."""
     if not placa_valida(lectura.placa) or None in (lectura.km, lectura.vel_kmh, lectura.recibida):
         return False
     return (ahora - lectura.recibida).total_seconds() <= SEGUNDOS_SIN_SENAL
@@ -49,9 +49,16 @@ def lectura_vigente(lectura, ahora: datetime) -> bool:
 
 def _validar_entradas(km_paradero, ahora) -> None:
     if not isinstance(km_paradero, (int, float)) or not math.isfinite(km_paradero) or km_paradero < 0:
-        raise ValueError(f"El km del paradero debe ser un número finito mayor o igual a 0 (recibido: {km_paradero!r})")
+        raise ValueError(f"El km del paradero debe ser finito y >= 0 (recibido: {km_paradero!r})")
     if ahora.tzinfo is None or ahora.utcoffset() is None:
         raise ValueError("'ahora' debe tener zona horaria (America/Lima, UTC-5)")
+
+
+def _proximo_bus(vigentes, km_paradero):
+    """(minutos, placa) del bus que llega primero, o None si todos ya pasaron el paradero."""
+    candidatos = [(minutos_hasta_paradero(lec.km, km_paradero, lec.vel_kmh), lec.placa) for lec in vigentes]
+    candidatos = [(m, placa) for m, placa in candidatos if m is not None]   # None: ya pasó (issue #2)
+    return min(candidatos, default=None)
 
 
 def estimar_hora_llegada(lecturas, km_paradero: float, ahora: datetime) -> HoraLlegada:
@@ -62,13 +69,10 @@ def estimar_hora_llegada(lecturas, km_paradero: float, ahora: datetime) -> HoraL
         return HoraLlegada(False, SIN_BUSES)
     vigentes = [lec for lec in validas if lectura_vigente(lec, ahora)]
     sin_senal = tuple(sorted(lec.placa for lec in validas if lec not in vigentes))
-    candidatos = []
-    for lec in vigentes:
-        minutos = minutos_hasta_paradero(lec.km, km_paradero, lec.vel_kmh)   # None si ya pasó (issue #2)
-        if minutos is not None:
-            candidatos.append((minutos, lec.placa))
-    if not candidatos:
+    proximo = _proximo_bus(vigentes, km_paradero)
+    if proximo is None:
         return HoraLlegada(False, NO_DISPONIBLE, sin_senal=sin_senal)
-    minutos, placa = min(candidatos)
+    minutos, placa = proximo
     hora = (ahora + timedelta(minutes=minutos)).strftime("%H:%M")
-    return HoraLlegada(True, f"El bus {placa} llega a las {hora} ({minutos} min)", hora, minutos, placa, sin_senal)
+    mensaje = f"El bus {placa} llega a las {hora} ({minutos} min)"
+    return HoraLlegada(True, mensaje, hora, minutos, placa, sin_senal)

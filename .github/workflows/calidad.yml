@@ -17,3 +17,5 @@ jobs:
         run: python -m pytest -q test tests
       - name: Compuertas sobre la regla de llegada reutilizada (issue 2)
         run: python calidad/verificar.py rutasit.llegada --pruebas tests
+      - name: Compuertas de HU-13 (hora estimada de llegada)
+        run: python calidad/verificar.py rutasit.hora_llegada
