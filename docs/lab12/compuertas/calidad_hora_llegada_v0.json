@@ -1,0 +1,42 @@
+{
+ "Dependencias aprobadas": {
+  "ok": false,
+  "detalle": "no aprobadas: gps_eta_utils, subprocess",
+  "valor": null
+ },
+ "Pruebas": {
+  "ok": false,
+  "detalle": "0 pasan, 1 fallan",
+  "valor": 0
+ },
+ "Cobertura": {
+  "ok": false,
+  "detalle": "0 % (mínimo 85 %)",
+  "valor": 0.0
+ },
+ "Ruff (estilo y errores)": {
+  "ok": false,
+  "detalle": "7 hallazgo(s): E501, E711, E741, S602",
+  "valor": 7
+ },
+ "Bandit (seguridad)": {
+  "ok": false,
+  "detalle": "B404 (LOW), B602 (HIGH)",
+  "valor": 2
+ },
+ "Radon (complejidad)": {
+  "ok": false,
+  "detalle": "máximo C (CC=11)",
+  "valor": 11
+ },
+ "Secretos en el código": {
+  "ok": true,
+  "detalle": "0 posible(s) secreto(s)",
+  "valor": null
+ },
+ "Arquitectura (imports)": {
+  "ok": false,
+  "detalle": "importa rutasit.externos",
+  "valor": 1
+ }
+}

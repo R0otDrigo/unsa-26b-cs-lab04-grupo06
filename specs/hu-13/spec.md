@@ -28,9 +28,11 @@ Escenario: Un bus que ya pasó el paradero no cuenta (issue #2)
   Y si todos los buses ya pasaron, veo "ETA no disponible" sin hora
 
 Escenario: GPS sin datos (RF-01)
-  Dado un bus sin km, sin velocidad, sin hora de recepción o con una lectura de hace más de 30 s
+  Dado un bus sin km, sin velocidad, sin hora de recepción, con una lectura de hace más de 30 s
+    o con una hora de recepción más de 5 s en el futuro (agregado en la revisión del PR)
   Cuando consulto
   Entonces ese bus se ignora sin error y su placa aparece en la lista "sin señal"
+  Y si el mismo bus tiene además una lectura vigente, no aparece en "sin señal"
   Y si ningún bus tiene lectura vigente, veo "ETA no disponible"
 
 Escenario: Paradero sin buses en servicio (HU-01)

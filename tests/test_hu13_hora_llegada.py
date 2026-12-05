@@ -125,3 +125,22 @@ def test_km_de_paradero_invalido(km):
 def test_ahora_sin_zona_horaria():
     with pytest.raises(ValueError, match="zona horaria"):
         mod.estimar_hora_llegada(R07, PLAZA_DE_ARMAS, datetime(2026, 11, 26, 7, 52))
+
+
+# ---------- Agregadas en la revisión del PR (E4); no se modificó ninguna prueba anterior ----------
+def test_km_de_paradero_booleano_no_es_valido():
+    with pytest.raises(ValueError, match="paradero"):
+        mod.estimar_hora_llegada(R07, True, AHORA)          # bool es subtipo de int en Python
+
+
+def test_lectura_con_hora_futura_no_es_vigente():
+    futura = Lectura("V1A-123", 3.5, 20.0, AHORA + timedelta(minutes=10))
+    r = mod.estimar_hora_llegada([futura], PLAZA_DE_ARMAS, AHORA)
+    assert (r.disponible, tuple(r.sin_senal)) == (False, ("V1A-123",))
+    assert mod.lectura_vigente(Lectura("V1A-123", 3.5, 20.0, AHORA + timedelta(seconds=5)), AHORA)
+
+
+def test_bus_con_una_lectura_vigente_no_aparece_sin_senal():
+    dos = [Lectura("V1A-123", None, 20.0, hace(40)), Lectura("V1A-123", 3.5, 20.0, hace(2))]
+    r = mod.estimar_hora_llegada(dos, PLAZA_DE_ARMAS, AHORA)
+    assert (r.placa, tuple(r.sin_senal)) == ("V1A-123", ())
