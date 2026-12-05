@@ -1,0 +1,19 @@
+name: compuertas-de-calidad
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pytest-cov ruff bandit radon import-linter
+      - name: Pruebas del proyecto
+        run: python -m pytest -q test tests
+      - name: Compuertas sobre la regla de llegada reutilizada (issue 2)
+        run: python calidad/verificar.py rutasit.llegada --pruebas tests
