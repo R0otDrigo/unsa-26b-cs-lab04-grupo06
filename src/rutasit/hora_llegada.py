@@ -13,6 +13,7 @@ from rutasit.dominio import SEGUNDOS_SIN_SENAL
 from rutasit.llegada import minutos_hasta_paradero
 
 FORMATO_PLACA = re.compile(r"V[12][AB]-\d{3}")
+TOLERANCIA_RELOJ_S = 5          # reloj del GPS adelantado como máximo 5 s; más es un dato no confiable
 SIN_BUSES = "No hay buses en servicio hacia este paradero"      # HU-01
 NO_DISPONIBLE = "ETA no disponible"                              # HU-01
 
@@ -44,11 +45,12 @@ def lectura_vigente(lectura, ahora: datetime) -> bool:
     """True si tiene placa válida, km, velocidad y llegó hace SEGUNDOS_SIN_SENAL o menos (RF-01)."""
     if not placa_valida(lectura.placa) or None in (lectura.km, lectura.vel_kmh, lectura.recibida):
         return False
-    return (ahora - lectura.recibida).total_seconds() <= SEGUNDOS_SIN_SENAL
+    return -TOLERANCIA_RELOJ_S <= (ahora - lectura.recibida).total_seconds() <= SEGUNDOS_SIN_SENAL
 
 
 def _validar_entradas(km_paradero, ahora) -> None:
-    if not isinstance(km_paradero, (int, float)) or not math.isfinite(km_paradero) or km_paradero < 0:
+    es_numero = isinstance(km_paradero, (int, float)) and not isinstance(km_paradero, bool)
+    if not es_numero or not math.isfinite(km_paradero) or km_paradero < 0:
         raise ValueError(f"El km del paradero debe ser finito y >= 0 (recibido: {km_paradero!r})")
     if ahora.tzinfo is None or ahora.utcoffset() is None:
         raise ValueError("'ahora' debe tener zona horaria (America/Lima, UTC-5)")
@@ -68,7 +70,8 @@ def estimar_hora_llegada(lecturas, km_paradero: float, ahora: datetime) -> HoraL
     if not validas:
         return HoraLlegada(False, SIN_BUSES)
     vigentes = [lec for lec in validas if lectura_vigente(lec, ahora)]
-    sin_senal = tuple(sorted(lec.placa for lec in validas if lec not in vigentes))
+    con_senal = {lec.placa for lec in vigentes}
+    sin_senal = tuple(sorted({lec.placa for lec in validas} - con_senal))
     proximo = _proximo_bus(vigentes, km_paradero)
     if proximo is None:
         return HoraLlegada(False, NO_DISPONIBLE, sin_senal=sin_senal)
