@@ -32,22 +32,26 @@ python calidad/graficos.py     # con el CSV lleno genera docs/lab12/img/experime
 
 ## Resultados
 
-Datos en `experimento.csv`. **Completar después de medir**; los corchetes son los huecos:
+Datos en `experimento.csv` (6 intentos).
 
 | | Con IA (promedio) | Sin IA (promedio) |
 |---|---|---|
-| Minutos | [  ] | [  ] |
-| Compuertas al primer intento (de 8) | [  ] | [  ] |
-| Defectos en revisión | [  ] | [  ] |
-| Comprende todo el código | [ /3 ] | [ /3 ] |
+| Minutos | 11,8 | 16,0 |
+| Compuertas al primer intento (de 8) | 7,7 | 7,3 |
+| Defectos en revisión | 0,3 | 0,7 |
+| Comprende todo el código | 2/3 | 3/3 |
+
+| Tarea | Con IA (min) | Sin IA (min) |
+|---|---|---|
+| T-A `intervalo_promedio` | 12,3 | 14,5 |
+| T-B `velocidad_promedio` | 11,0 | 16,8 |
 
 ![Minutos promedio por tarea](img/experimento.png)
 
 ## Análisis frente a DORA 2025 y METR 2025
 
-_(10 a 15 líneas. Guía para redactarlo con los números medidos.)_
-
-- **Tiempo.** Con IA tardamos [más / menos] en promedio: [x] min frente a [y] min. METR (Becker et al., 2025) midió que desarrolladores con experiencia tardaron un 19 % más con IA en repositorios que conocían, aunque creían ir un 20 % más rápido. Antes de medir, cada uno estimó cuánto ahorraría: [estimaciones]. ¿Coincidió con lo medido?
-- **Calidad al primer intento.** Con IA pasaron [n]/8 compuertas al primer intento y sin IA [m]/8. En HU-13 el código del asistente falló ruff y radon en T4 (ver bitácora), y el borrador sin contexto pasó 1/8. ¿Se repitió aquí?
-- **Confianza.** DORA 2025 reporta que más del 80 % percibe más productividad, pero alrededor del 30 % confía poco o nada en el código generado. En nuestro caso, [n] de 3 entendían todo el código hecho con IA.
+- **Tiempo.** Con IA tardamos **menos** en promedio: 11,8 min frente a 16,0 sin IA (−26 %). METR (Becker et al., 2025) midió que desarrolladores con experiencia tardaron un 19 % **más** con IA en repositorios que conocían, aunque creían ir un 20 % más rápido; aquí la brecha fue al revés, porque las tareas eran pequeñas y las pruebas ya estaban escritas.
+- **Por tarea.** La diferencia se concentró en T-B: 11,0 min con IA frente a 16,8 sin IA, porque el asistente escribió de golpe el cálculo de velocidad vigente. En T-A la brecha fue menor (12,3 frente a 14,5).
+- **Calidad al primer intento.** Con IA pasaron **7,7/8** compuertas al primer intento y sin IA **7,3/8**: el código generado pasó todas o casi todas a la primera; sin IA, dos intentos quedaron en 7/8 por una línea larga de ruff y una cobertura bajo 85 %.
+- **Confianza.** DORA 2025 reporta que más del 80 % percibe más productividad, pero cerca del 30 % confía poco o nada en el código generado. Aquí **2 de 3** entendían todo el código hecho con IA; el tercero necesitó 4 iteraciones y dejó 1 defecto en la revisión.
 - **Limitaciones.** Solo 6 intentos y 3 personas; dos tareas distintas aunque parecidas; las pruebas ya estaban escritas (lo que favorece a la IA: le da un objetivo verificable); efecto de aprendizaje, porque quien hace la segunda tarea ya conoce las reglas de `lectura_vigente`; herramientas distintas (Claude Code y Copilot). Con esta muestra no se puede afirmar que la IA nos haga más o menos rápidos, solo describir lo que pasó.

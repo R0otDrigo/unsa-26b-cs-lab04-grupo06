@@ -387,6 +387,6 @@ El borrador hecho con un prompt vago, sin `AGENTS.md` ni spec, pasó 1 de 8 comp
 
 Dos tareas cruzadas (T-A intervalo entre buses, T-B velocidad promedio), cada integrante una con IA y otra sin IA. Datos en [`docs/lab12/experimento.csv`](docs/lab12/experimento.csv) y análisis frente a DORA 2025 y METR 2025 en [`docs/lab12/experimento.md`](docs/lab12/experimento.md).
 
-Resultado: _completar con el promedio de minutos con y sin IA y la conclusión de experimento.md._
+Resultado: 11,8 min con IA frente a 16,0 min sin IA; el asistente redujo el tiempo en tareas pequeñas con pruebas ya escritas, aunque 1 de 3 no comprendió todo el código.
 
 Bitácora de errores de la IA y cómo se detectaron: [`docs/lab12/bitacora-ia.md`](docs/lab12/bitacora-ia.md).
