@@ -1,0 +1,22 @@
+# Bitácora de uso de IA · Lab 12 (E7)
+
+Interacciones con el asistente durante HU-13. En cada una: qué se pidió, qué devolvió, si tenía un error y **qué lo detectó**. Las filas 4 a 9 tienen errores o riesgos que venían de la IA.
+
+| # | Ejercicio | Qué se pidió | Qué devolvió | ¿Error? | Cómo se detectó | Qué hicimos |
+|---|---|---|---|---|---|---|
+| 1 | E1 | Adaptar `verificar.py` del docente (paquete `agroconecta/`) a RutaSIT | Propuso cambiar solo la ruta del paquete | Incompleto: el código está en `src/` y hay dos carpetas de pruebas | Al correrlo sobre `rutasit.llegada` no encontraba el módulo | Se agregó `src` al `PYTHONPATH`, `--pruebas` con varias rutas y la revisión de dependencias por AST |
+| 2 | E1 | Correr las compuertas sobre los 15 módulos actuales | Tabla con 12 módulos en 7/7 | No es un error de la IA: son hallazgos del código existente | Ruff: B905 (`zip()` sin `strict=`) en `desvio.py`, F401 (imports sin usar) en `servicio.py`; cobertura 0 % en `adaptadores.py` | Quedan registrados en `estado-inicial.md`; la guía no pide corregirlos ahora |
+| 3 | E2 | Plan de HU-13: qué reutilizar | Nombró `minutos_hasta_paradero` y encontró `SEGUNDOS_SIN_SENAL` en `dominio.py` | No | Revisión del equipo contra el código | Aceptado. Evita repetir el 30 y la regla del issue #2 |
+| 4 | T1 | Pruebas de los 6 escenarios | 18 pruebas; una exigía `"" not in mensaje` para la placa vacía | **Sí: prueba imposible.** La cadena vacía está contenida en cualquier texto | **Pruebas**: en T3 quedó como la única falla fuera de las de T4 | Commit aparte con guarda `if placa:`. El criterio de la spec no cambió |
+| 5 | T3 | Implementar `estimar_hora_llegada` | Reutilizó la regla y los mensajes de HU-01; sugirió `zoneinfo.ZoneInfo("America/Lima")` | Riesgo de dependencia: en Windows `zoneinfo` necesita el paquete `tzdata`, que no está aprobado | Revisión humana con la lista de dependencias aprobadas | Rechazado: `ahora` llega con zona horaria y se valida en T4 |
+| 6 | T4 | Validar entradas | Código correcto (25 pruebas pasan) pero con 3 líneas de más de 110 caracteres y CC=11 | **Sí: calidad.** Complejidad C y estilo | **Compuertas**: ruff E501 y radon C (5/7). Las pruebas no lo ven | T5: se separó `_proximo_bus()`; radon B (CC=9), 7/7 |
+| 7 | E4 | Revisar el diff completo del PR | 5 hallazgos: `km_paradero=True` aceptado, lectura del futuro vigente, placa con dos lecturas en "próximo bus" y "sin señal" a la vez, O(n²) y redondeo bancario | **Sí, en el código que la misma IA escribió en T2-T4** (3 defectos reales). Además un falso positivo (redondeo: es la regla de HU-01) | **Revisión de la IA**, comprobada ejecutando cada caso | 3 pruebas nuevas y correcciones; spec actualizada; 28 pruebas, 7/7 |
+| 8 | E5 | La misma historia con un prompt vago, sin `AGENTS.md` | Borrador con un paquete que no existe (`gps_eta_utils`), import de `rutasit.externos`, `subprocess` con `shell=True` y la placa en el comando, minutos recalculados sin velocidad mínima y umbral de 60 s | **Sí: dependencia inexistente, regla duplicada, vulnerabilidad y violación de arquitectura** | **Compuertas** (1/8): dependencias, Bandit B602 HIGH, ruff S602, pruebas (no importa), y la compuerta nueva de arquitectura para `rutasit.externos` | Se dejó como evidencia en `borrador_ia/`. Al correr sus pruebas creó `consultas.log` en el repo: se agregó a `.gitignore` |
+| 9 | E5 | Por qué `verificar.py rutasit.llegada --pruebas tests` daba 6/7 | Explicó que el script ponía `MODULO=rutasit.llegada` para todas las pruebas y las de HU-13 importaban ese módulo | Error del script adaptado en E1 (también con ayuda de la IA) | **CI local**: el paso del workflow `calidad.yml` habría fallado desde T1 | `MODULO` solo se define para los módulos de `PRUEBAS_POR_MODULO`; corregido en el commit de E1 |
+
+## Resumen
+
+- **Errores de la IA encontrados:** 6 (filas 4, 5, 6, 7, 8 y 9). Los detectaron las pruebas (1), las compuertas (2), la revisión humana (1), la revisión de la IA (1) y la corrida del CI (1).
+- **Lo que no detectó ninguna compuerta del docente:** la importación de `rutasit.externos` del borrador. Por eso se agregó la compuerta de arquitectura (FF-05).
+- **Lo que no detectó la lectura del código:** la prueba imposible de la placa vacía y la complejidad C. Ambas parecían bien al leerlas.
+- **Datos:** todas las placas, horas y km son ficticios. Ningún prompt incluyó claves ni datos personales.
