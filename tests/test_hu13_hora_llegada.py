@@ -111,7 +111,9 @@ def test_cruce_de_medianoche():
 def test_placa_invalida_se_descarta(placa):
     r = mod.estimar_hora_llegada([Lectura(placa, 3.9, 30.0, hace(1))] + R07, PLAZA_DE_ARMAS, AHORA)
     assert r.placa == "V1A-456"
-    assert placa not in r.mensaje and placa not in tuple(r.sin_senal)
+    assert placa not in tuple(r.sin_senal)
+    if placa:                       # "" está contenido en cualquier texto: solo se busca si no es vacía
+        assert placa not in r.mensaje
 
 
 @pytest.mark.parametrize("km", [-1.0, math.nan, math.inf])
