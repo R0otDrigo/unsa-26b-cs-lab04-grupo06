@@ -1,0 +1,18 @@
+# Dependencias aprobadas por el equipo (ADR-012). Toda importación de src/ debe estar aquí.
+# Biblioteca estándar usada en RutaSIT
+__future__
+abc
+dataclasses
+datetime
+enum
+json
+math
+pathlib
+re
+time
+typing
+uuid
+# Paquetes propios
+rutasit
+# Paquetes externos aprobados (requirements.txt)
+jsonschema

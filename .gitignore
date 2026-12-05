@@ -4,3 +4,5 @@ radon.txt
 node_modules/
 agentes/trabajo/
 .pytest_cache/
+.coverage
+docs/lab12/compuertas/.cov.json
