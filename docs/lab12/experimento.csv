@@ -1,0 +1,7 @@
+tarea,integrante,modo,herramienta,minutos,iteraciones_con_ia,compuertas_aprobadas_primer_intento,defectos_en_revision,comprende_todo_el_codigo
+T-A,Estefanero Palma Rodrigo,con_ia,Claude Code (modo agente),,,,,
+T-B,Estefanero Palma Rodrigo,sin_ia,-,,0,,,
+T-A,Sullca Mamani Mauro Snayder,sin_ia,-,,0,,,
+T-B,Sullca Mamani Mauro Snayder,con_ia,GitHub Copilot (modo agente),,,,,
+T-A,Riveros Vilca Alberth Edwar,con_ia,GitHub Copilot (modo agente),,,,,
+T-B,Riveros Vilca Alberth Edwar,sin_ia,-,,0,,,

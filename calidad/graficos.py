@@ -72,13 +72,13 @@ def experimento():
         return
     tareas = sorted({f["tarea"] for f in filas})
     fig, ax = plt.subplots(figsize=(8, 3.8))
-    for k, (modo, color) in enumerate((("sin IA", GRIS), ("con IA", AZUL))):
+    for k, (modo, color) in enumerate((("sin_ia", GRIS), ("con_ia", AZUL))):
         prom = []
         for t in tareas:
             m = [float(f["minutos"]) for f in filas if f["tarea"] == t and f["modo"] == modo]
             prom.append(sum(m) / len(m) if m else 0)
         xs = [i + (k - 0.5) * 0.36 for i in range(len(tareas))]
-        barras = ax.bar(xs, prom, 0.34, color=color, label=modo)
+        barras = ax.bar(xs, prom, 0.34, color=color, label=modo.replace("_", " "))
         for b in barras:
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.5, f"{b.get_height():.0f}",
                     ha="center", fontsize=9)
