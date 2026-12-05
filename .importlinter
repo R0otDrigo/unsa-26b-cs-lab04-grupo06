@@ -48,3 +48,14 @@ source_modules =
     rutasit.resiliencia
 forbidden_modules =
     rutasit.antes
+
+[importlinter:contract:nucleo-hu13]
+name = FF-05 Las reglas de llegada (HU-01, HU-13) no dependen del servicio, los adaptadores ni los SDK (ADR-012)
+type = forbidden
+source_modules =
+    rutasit.llegada
+    rutasit.hora_llegada
+forbidden_modules =
+    rutasit.servicio
+    rutasit.externos
+    rutasit.adaptadores

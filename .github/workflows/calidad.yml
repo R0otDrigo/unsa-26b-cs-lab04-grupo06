@@ -19,3 +19,8 @@ jobs:
         run: python calidad/verificar.py rutasit.llegada --pruebas tests
       - name: Compuertas de HU-13 (hora estimada de llegada)
         run: python calidad/verificar.py rutasit.hora_llegada
+      - name: Borradores de la IA (evidencia de E5; se espera que fallen)
+        continue-on-error: true
+        run: |
+          python calidad/verificar.py borrador_ia.hora_llegada_v0 || true
+          python calidad/verificar.py borrador_ia.hora_llegada_v1 || true

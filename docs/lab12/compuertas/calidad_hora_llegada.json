@@ -33,5 +33,10 @@
   "ok": true,
   "detalle": "0 posible(s) secreto(s)",
   "valor": null
+ },
+ "Arquitectura (imports)": {
+  "ok": true,
+  "detalle": "contratos de import-linter cumplidos",
+  "valor": 0
  }
 }

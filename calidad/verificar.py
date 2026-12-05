@@ -10,7 +10,11 @@ SRC = RAIZ / "src"
 SALIDA = RAIZ / "docs" / "lab12" / "compuertas"
 APROBADAS = {l.strip() for l in open(RAIZ / "calidad/dependencias_aprobadas.txt", encoding="utf-8")
              if l.strip() and not l.startswith("#")}
-PRUEBAS_POR_MODULO = {"rutasit.hora_llegada": "tests/test_hu13_hora_llegada.py"}
+PRUEBAS_POR_MODULO = {"rutasit.hora_llegada": "tests/test_hu13_hora_llegada.py",
+                      "borrador_ia.hora_llegada_v0": "tests/test_hu13_hora_llegada.py",
+                      "borrador_ia.hora_llegada_v1": "tests/test_hu13_hora_llegada.py"}
+# Compuerta nueva (E5): arquitectura. Mismas reglas que el contrato FF-05 de .importlinter.
+PROHIBIDOS_NUCLEO = ("rutasit.servicio", "rutasit.externos", "rutasit.adaptadores")
 UMBRAL_COBERTURA = 85
 RANGOS = "ABCDEF"
 
@@ -77,6 +81,29 @@ def g_radon(archivo):
     return RANGOS.index(peor) <= 1, f"máximo {peor} (CC={cc})", cc
 
 
+def g_arquitectura(modulo, archivo):
+    """El código de negocio no importa el servicio, los SDK externos ni los adaptadores (FF-03 y FF-05).
+    Revisa las importaciones con AST (sirve también para borradores fuera de rutasit) y, si el módulo
+    está en rutasit, corre además import-linter con todos los contratos del proyecto."""
+    arbol = ast.parse(archivo.read_text(encoding="utf-8"))
+    nombres = set()
+    for n in ast.walk(arbol):
+        if isinstance(n, ast.Import):
+            nombres |= {a.name for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.level == 0 and n.module:
+            nombres.add(n.module)
+    malas = sorted(x for x in nombres if x.startswith(PROHIBIDOS_NUCLEO))
+    if malas:
+        return False, f"importa {', '.join(malas)}", len(malas)
+    if modulo.startswith("rutasit."):
+        r = correr(["lint-imports"])
+        rotos = len(re.findall(r"BROKEN", r.stdout))
+        if r.returncode != 0:
+            return False, f"import-linter: {rotos} contrato(s) roto(s)", rotos
+        return True, "contratos de import-linter cumplidos", 0
+    return True, "sin importaciones prohibidas", 0
+
+
 def g_secretos(archivo):
     t = archivo.read_text(encoding="utf-8")
     hallados = re.findall(r"(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|(?i:api[_-]?key|password)\s*=\s*['\"][^'\"]+)", t)
@@ -95,10 +122,11 @@ def verificar(modulo, pruebas=None):
     compuertas = {"Dependencias aprobadas": g_dependencias(archivo), "Pruebas": resultado_pruebas,
                   "Cobertura": cobertura, "Ruff (estilo y errores)": g_ruff(archivo),
                   "Bandit (seguridad)": g_bandit(archivo), "Radon (complejidad)": g_radon(archivo),
-                  "Secretos en el código": g_secretos(archivo)}
+                  "Secretos en el código": g_secretos(archivo),
+                  "Arquitectura (imports)": g_arquitectura(modulo, archivo)}
     print(f"\nCompuertas de calidad · {modulo}  (pruebas: {pruebas})")
     for nombre, (ok, detalle, *_) in compuertas.items():
-        print(f"  [{'PASA' if ok else 'FALLA'}] {nombre:<24} {detalle}")
+        print(f"  [{'PASA' if ok else 'FALLA'}] {nombre:<25} {detalle}")
     aprobadas = sum(ok for ok, *_ in compuertas.values())
     print(f"  Resultado: {aprobadas}/{len(compuertas)} compuertas aprobadas")
     (SALIDA / f"calidad_{modulo.split('.')[-1]}.json").write_text(
