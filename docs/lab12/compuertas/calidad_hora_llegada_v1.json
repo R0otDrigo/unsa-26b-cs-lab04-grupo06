@@ -6,7 +6,7 @@
  },
  "Pruebas": {
   "ok": false,
-  "detalle": "3 pasan, 25 fallan",
+  "detalle": "3 pasan, 26 fallan",
   "valor": 3
  },
  "Cobertura": {

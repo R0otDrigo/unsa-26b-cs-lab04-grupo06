@@ -1,6 +1,6 @@
 # Compuertas de calidad sobre código de la IA (E5)
 
-Se compararon tres versiones de HU-13 con `calidad/verificar.py` y las mismas 28 pruebas (`tests/test_hu13_hora_llegada.py`, variable `MODULO`):
+Se compararon tres versiones de HU-13 con `calidad/verificar.py` y las mismas 29 pruebas (`tests/test_hu13_hora_llegada.py`, variable `MODULO`):
 
 - **v0** (`borrador_ia/hora_llegada_v0.py`): lo que devolvió el asistente sin `AGENTS.md` ante el prompt vago *"haz una función que diga a qué hora llega el bus al paradero y que guarde un log de las consultas"*. Se dejó con sus defectos como evidencia.
 - **v1** (`borrador_ia/hora_llegada_v1.py`): v0 sin el paquete inventado, que era lo único que impedía importarlo.
@@ -16,7 +16,7 @@ python calidad/graficos.py        # docs/lab12/img/compuertas_versiones.png
 | Compuerta | v0 | v1 | final |
 |---|---|---|---|
 | Dependencias aprobadas | FALLA: `gps_eta_utils`, `subprocess` | FALLA: `subprocess` | PASA |
-| Pruebas | FALLA: no se puede importar | FALLA: 3 pasan, 25 fallan | PASA: 28 |
+| Pruebas | FALLA: no se puede importar | FALLA: 3 pasan, 26 fallan | PASA: 29 |
 | Cobertura | FALLA: 0 % | PASA: 100 % | PASA: 100 % |
 | Ruff | FALLA: E501, E711, E741, S602 | FALLA: los mismos | PASA |
 | Bandit | FALLA: B602 (HIGH), B404 | FALLA: los mismos | PASA |
@@ -41,7 +41,7 @@ python calidad/graficos.py        # docs/lab12/img/compuertas_versiones.png
 
 Lo que deja el experimento:
 
-- **v1 tiene 100 % de cobertura y 25 pruebas fallando.** La cobertura dice qué líneas se ejecutaron, no si hacen lo correcto. Por eso las compuertas van juntas.
+- **v1 tiene 100 % de cobertura y 26 pruebas fallando.** La cobertura dice qué líneas se ejecutaron, no si hacen lo correcto. Por eso las compuertas van juntas.
 - **Quitar el paquete inventado sumó una sola compuerta.** El resto de los defectos venían del prompt sin contexto, no del paquete.
 - **La importación de `rutasit.externos` pasaba todas las compuertas del docente.** Por eso se agregó la compuerta de arquitectura.
 

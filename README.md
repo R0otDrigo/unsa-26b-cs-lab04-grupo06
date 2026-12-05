@@ -373,7 +373,7 @@ Historia nueva: **HU-13, hora estimada de llegada al paradero** (`src/rutasit/ho
 4. **Revisión del PR (E4):** revisión de la IA (3 defectos reales y 1 falso positivo) y revisión humana con `calidad/revision_pr.md`, en [`docs/lab12/revision-pr.md`](docs/lab12/revision-pr.md).
 
 ```bash
-python calidad/verificar.py rutasit.hora_llegada      # 8/8 compuertas, 28 pruebas
+python calidad/verificar.py rutasit.hora_llegada      # 8/8 compuertas, 29 pruebas
 python calidad/verificar.py borrador_ia.hora_llegada_v0   # borrador sin contexto: 1/8
 ```
 

@@ -144,3 +144,10 @@ def test_bus_con_una_lectura_vigente_no_aparece_sin_senal():
     dos = [Lectura("V1A-123", None, 20.0, hace(40)), Lectura("V1A-123", 3.5, 20.0, hace(2))]
     r = mod.estimar_hora_llegada(dos, PLAZA_DE_ARMAS, AHORA)
     assert (r.placa, tuple(r.sin_senal)) == ("V1A-123", ())
+
+
+def test_la_hora_se_muestra_en_hora_de_lima_aunque_ahora_venga_en_utc():   # revisión humana del PR (E4)
+    utc = AHORA.astimezone(timezone.utc)                                     # mismo instante: 12:52 UTC
+    lecturas = [Lectura(x.placa, x.km, x.vel_kmh, x.recibida.astimezone(timezone.utc)) for x in R07]
+    r = mod.estimar_hora_llegada(lecturas, PLAZA_DE_ARMAS, utc)
+    assert (r.hora, r.minutos) == ("07:55", 3)

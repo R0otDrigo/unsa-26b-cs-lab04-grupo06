@@ -6,13 +6,14 @@ minutos sobre la ruta de rutasit.llegada (issue #2) y los 30 s de "sin señal" d
 import math
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from rutasit.dominio import SEGUNDOS_SIN_SENAL
 from rutasit.llegada import minutos_hasta_paradero
 
 FORMATO_PLACA = re.compile(r"V[12][AB]-\d{3}")
+LIMA = timezone(timedelta(hours=-5), "America/Lima")   # Perú no tiene horario de verano
 TOLERANCIA_RELOJ_S = 5          # reloj del GPS adelantado como máximo 5 s; más es un dato no confiable
 SIN_BUSES = "No hay buses en servicio hacia este paradero"      # HU-01
 NO_DISPONIBLE = "ETA no disponible"                              # HU-01
@@ -42,7 +43,8 @@ def placa_valida(placa) -> bool:
 
 
 def lectura_vigente(lectura, ahora: datetime) -> bool:
-    """True si tiene placa válida, km, velocidad y llegó hace SEGUNDOS_SIN_SENAL o menos (RF-01)."""
+    """True si tiene placa válida, km, velocidad y llegó hace SEGUNDOS_SIN_SENAL o menos (RF-01).
+    Una hora de recepción más de TOLERANCIA_RELOJ_S en el futuro no es confiable y no cuenta."""
     if not placa_valida(lectura.placa) or None in (lectura.km, lectura.vel_kmh, lectura.recibida):
         return False
     return -TOLERANCIA_RELOJ_S <= (ahora - lectura.recibida).total_seconds() <= SEGUNDOS_SIN_SENAL
@@ -76,6 +78,6 @@ def estimar_hora_llegada(lecturas, km_paradero: float, ahora: datetime) -> HoraL
     if proximo is None:
         return HoraLlegada(False, NO_DISPONIBLE, sin_senal=sin_senal)
     minutos, placa = proximo
-    hora = (ahora + timedelta(minutes=minutos)).strftime("%H:%M")
+    hora = (ahora + timedelta(minutes=minutos)).astimezone(LIMA).strftime("%H:%M")   # hora local
     mensaje = f"El bus {placa} llega a las {hora} ({minutos} min)"
     return HoraLlegada(True, mensaje, hora, minutos, placa, sin_senal)

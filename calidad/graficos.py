@@ -42,7 +42,7 @@ def compuertas():
     pruebas = [d["Pruebas"]["valor"] or 0 for d in datos]
     cc = [d["Radon (complejidad)"]["valor"] for d in datos]
     x = range(3)
-    b1 = der.bar([i - 0.18 for i in x], pruebas, 0.34, color=AZUL, label="Pruebas de HU-13 que pasan (de 28)")
+    b1 = der.bar([i - 0.18 for i in x], pruebas, 0.34, color=AZUL, label="Pruebas de HU-13 que pasan (de 29)")
     b2 = der.bar([i + 0.18 for i in x], cc, 0.34, color=NARANJA, label="Complejidad ciclomática máxima")
     for barras in (b1, b2):
         for b in barras:
