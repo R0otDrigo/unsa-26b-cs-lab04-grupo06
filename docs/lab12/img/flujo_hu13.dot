@@ -1,0 +1,28 @@
+digraph F {
+  graph [rankdir=TB, fontname="Arial", nodesep=0.3, ranksep=0.4, pad=0.2, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.14,0.08", color="#8c959f", fillcolor="#f6f8fa", fontcolor="#1f2328"];
+  edge [fontname="Arial", fontsize=9.5, color="#57606a", fontcolor="#57606a"];
+  A [label="AGENTS.md + CLAUDE.md\nreglas a reutilizar, prohibiciones,\ncompuertas (E1)"];
+  S [label="specs/hu-13/spec.md\n6 escenarios Gherkin\n(1 de seguridad) (E2)"];
+  PL [label="plan.md\nhora_llegada.py; reutiliza\nminutos_hasta_paradero"];
+  T [label="tasks.md\nT1 a T5"];
+  {rank=same; A; S;}
+  {rank=same; PL; T;}
+  A -> S; S -> PL [constraint=true]; PL -> T;
+  subgraph cluster_ciclo { label="Por cada tarea: /implementar-tarea hu-13 Tn  (E3)"; fontname="Arial"; fontsize=11; style="rounded"; color="#2a78d6"; fontcolor="#2a78d6";
+    R [label="Prueba en rojo\n(T1: 25 pruebas)", fillcolor="#fdebe5", color="#eb6834"];
+    C [label="Código propuesto\npor el asistente", fillcolor="#e8f1fc", color="#2a78d6"];
+    G [label="verificar.py\n8 compuertas", fillcolor="#e8f1fc", color="#2a78d6"];
+    H [label="Decisión del equipo\n(sesion-ia.md)", fillcolor="#e8f1fc", color="#2a78d6"];
+    {rank=same; R; C;}
+    {rank=same; H; G;}
+    R -> C; C -> G; G -> H;
+    G -> C [label=" T4: ruff E501 y radon C", style=dashed, color="#eb6834", fontcolor="#eb6834", constraint=false];
+  }
+  T -> R;
+  PR [label="Pull Request\nrevisión IA + humana (E4)\nCI calidad.yml en verde", shape=box, fillcolor="#2a78d6", fontcolor="white", color="#2a78d6"];
+  H -> PR;
+  B [label="Borrador sin contexto (E5)\nprompt vago: 1/8 compuertas", fillcolor="#fdebe5", color="#eb6834"];
+  B -> G [style=dotted, color="#eb6834", label=" mismas compuertas"];
+  {rank=same; PR; B;}
+}

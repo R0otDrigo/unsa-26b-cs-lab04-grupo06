@@ -68,6 +68,7 @@ M5 = RF-05.
 | [ADR-002](docs/architecture/adr/002-protocolo-ingesta-gps.md) | Protocolo de ingesta GPS: HTTPS POST en lugar de MQTT | Rol C |
 | [ADR-003](docs/architecture/adr/003-actualizacion-tiempo-real.md) | Actualización en tiempo real: polling 10 s sobre Redis | Rol C |
 | [ADR-005](docs/architecture/adr/005-patrones-de-diseno.md) | Patrones de diseño en el flujo de consulta del ETA | Rol C |
+| [ADR-012](docs/architecture/adr/012-uso-de-ia.md) | Política de uso de IA en el desarrollo | Equipo |
 
 ## Documentación de arquitectura
 
@@ -357,3 +358,35 @@ La prueba real E5 en VS Code/Copilot ya está completada. Las cinco consultas, l
 ![Tráfico JSON-RPC del agente](agentes/mcp/trazas/analista_catalogo_v2/mcp_trafico.png)
 
 Generado desde el tráfico real que captura `agentes/mcp/cliente/espia.py`. La consulta tomó 12 mensajes (8 451 bytes); el catálogo optimizado ocupa ~805 tokens, 30 % menos que el inicial (`agentes/mcp/protocolo.md`).
+
+## Desarrollo asistido por IA (Lab 12)
+
+Historia nueva: **HU-13, hora estimada de llegada al paradero** (`src/rutasit/hora_llegada.py`), construida con un asistente en modo agente siguiendo especificación, TDD y compuertas de calidad. Asistentes usados: **Claude Code** (modo agente, implementación y revisión del PR) y **GitHub Copilot** (modo agente, experimento E6). Política del equipo en [ADR-012](docs/architecture/adr/012-uso-de-ia.md).
+
+### Flujo seguido
+
+![Flujo de HU-13](docs/lab12/img/flujo_hu13.png)
+
+1. **Contexto (E1):** [`AGENTS.md`](AGENTS.md) con las reglas a reutilizar (`minutos_hasta_paradero`, `SEGUNDOS_SIN_SENAL`, mensajes de HU-01), las prohibiciones y las compuertas. `CLAUDE.md` remite a él. Estado inicial de los 15 módulos en [`docs/lab12/estado-inicial.md`](docs/lab12/estado-inicial.md).
+2. **Especificación (E2):** [`specs/hu-13/`](specs/hu-13/) con 6 escenarios Gherkin (uno de seguridad: placas manipuladas, km inválido, hora sin zona), plan y 5 tareas.
+3. **TDD con el asistente (E3):** comando del equipo `/implementar-tarea hu-13 Tn` (`.claude/commands/` y `.github/prompts/`). Un commit por tarea, con la línea `Asistencia-IA:`. Prompts y decisiones en [`docs/lab12/sesion-ia.md`](docs/lab12/sesion-ia.md).
+4. **Revisión del PR (E4):** revisión de la IA (3 defectos reales y 1 falso positivo) y revisión humana con `calidad/revision_pr.md`, en [`docs/lab12/revision-pr.md`](docs/lab12/revision-pr.md).
+
+```bash
+python calidad/verificar.py rutasit.hora_llegada      # 8/8 compuertas, 28 pruebas
+python calidad/verificar.py borrador_ia.hora_llegada_v0   # borrador sin contexto: 1/8
+```
+
+### Compuertas de la historia (E5)
+
+![Compuertas por versión](docs/lab12/img/compuertas_versiones.png)
+
+El borrador hecho con un prompt vago, sin `AGENTS.md` ni spec, pasó 1 de 8 compuertas: importaba un paquete que no existe, un SDK prohibido y ejecutaba un comando con `shell=True`. La versión final pasa las 8. La compuerta nueva es **Arquitectura (imports)**: revisa importaciones con AST y corre import-linter con el contrato nuevo FF-05. Detalle en [`docs/lab12/compuertas-ia.md`](docs/lab12/compuertas-ia.md).
+
+### Experimento de productividad (E6)
+
+Dos tareas cruzadas (T-A intervalo entre buses, T-B velocidad promedio), cada integrante una con IA y otra sin IA. Datos en [`docs/lab12/experimento.csv`](docs/lab12/experimento.csv) y análisis frente a DORA 2025 y METR 2025 en [`docs/lab12/experimento.md`](docs/lab12/experimento.md).
+
+Resultado: _completar con el promedio de minutos con y sin IA y la conclusión de experimento.md._
+
+Bitácora de errores de la IA y cómo se detectaron: [`docs/lab12/bitacora-ia.md`](docs/lab12/bitacora-ia.md).
