@@ -12,7 +12,9 @@ APROBADAS = {l.strip() for l in open(RAIZ / "calidad/dependencias_aprobadas.txt"
              if l.strip() and not l.startswith("#")}
 PRUEBAS_POR_MODULO = {"rutasit.hora_llegada": "tests/test_hu13_hora_llegada.py",
                       "borrador_ia.hora_llegada_v0": "tests/test_hu13_hora_llegada.py",
-                      "borrador_ia.hora_llegada_v1": "tests/test_hu13_hora_llegada.py"}
+                      "borrador_ia.hora_llegada_v1": "tests/test_hu13_hora_llegada.py",
+                      "rutasit.exp_intervalo": "docs/lab12/experimento/test_ta_intervalo.py",   # E6, T-A
+                      "rutasit.exp_velocidad": "docs/lab12/experimento/test_tb_velocidad.py"}   # E6, T-B
 # Compuerta nueva (E5): arquitectura. Mismas reglas que el contrato FF-05 de .importlinter.
 PROHIBIDOS_NUCLEO = ("rutasit.servicio", "rutasit.externos", "rutasit.adaptadores")
 UMBRAL_COBERTURA = 85
