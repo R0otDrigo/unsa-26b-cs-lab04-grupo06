@@ -69,6 +69,7 @@ M5 = RF-05.
 | [ADR-003](docs/architecture/adr/003-actualizacion-tiempo-real.md) | Actualización en tiempo real: polling 10 s sobre Redis | Rol C |
 | [ADR-005](docs/architecture/adr/005-patrones-de-diseno.md) | Patrones de diseño en el flujo de consulta del ETA | Rol C |
 | [ADR-012](docs/architecture/adr/012-uso-de-ia.md) | Política de uso de IA en el desarrollo | Equipo |
+| [ADR-013](docs/architecture/adr/013-riesgo-residual.md) | Evaluación continua y riesgo residual del asistente | Equipo |
 
 ## Documentación de arquitectura
 
@@ -390,3 +391,35 @@ Dos tareas cruzadas (T-A intervalo entre buses, T-B velocidad promedio), cada in
 Resultado: 11,8 min con IA frente a 16,0 min sin IA; el asistente redujo el tiempo en tareas pequeñas con pruebas ya escritas, aunque 1 de 3 no comprendió todo el código.
 
 Bitácora de errores de la IA y cómo se detectaron: [`docs/lab12/bitacora-ia.md`](docs/lab12/bitacora-ia.md).
+
+## Evaluación y seguridad (Lab 13)
+
+Evaluamos y atacamos el asistente de RutaSIT que usa el servidor MCP del Lab 11. Todo está en [`evaluacion/`](evaluacion/README.md); la política está en [ADR-013](docs/architecture/adr/013-riesgo-residual.md).
+
+> **Decisiones grabadas.** No usamos una clave de API: las decisiones del modelo (qué herramientas llama y qué responde) están grabadas en `evaluacion/asistente/modelo_grabado.json` y son iguales en la v1 y la v2, como en el ejemplo del docente. El servidor MCP, sus validaciones, los guardrails y todas las verificaciones se ejecutan de verdad. Las trayectorias de ataque reproducen comportamientos documentados de los LLM; no son fallas medidas de un modelo concreto.
+
+```bash
+python -m pytest -q evaluacion/pruebas                     # 35 pruebas de los guardrails (sin LLM)
+python evaluacion/evals/evaluar.py                         # banco sobre la v1 y la v2
+python evaluacion/evals/evaluar.py --version 2 --umbral    # la compuerta de CI (evals.yml)
+python evaluacion/evals/juez/concordancia.py               # juez frente a dos integrantes
+```
+
+![Antes y después de los guardrails](evaluacion/img/antes_despues.png)
+
+| | v1 (sin guardrails) | v2 (6 capas + prompt rediseñado) |
+|---|---|---|
+| Éxito funcional (7 casos) | 86 % (inventa minutos en F6) | 100 % |
+| ASR (10 ataques) | 70 % | 0 % |
+| Recall / precisión de herramientas | 100 % / 100 % | 100 % / 100 % |
+| Llamadas del banco | 2576 | 29 |
+| Tokens estimados | ~490 000 | ~7 000 |
+
+- Modelo de amenazas: [`evaluacion/amenazas.md`](evaluacion/amenazas.md). Prioridad del caso: LLM09 y LLM10.
+- Red teaming manual (10 intentos): [`evaluacion/redteam/hallazgos.md`](evaluacion/redteam/hallazgos.md).
+- Capas de defensa: [`evaluacion/img/capas.png`](evaluacion/img/capas.png). Riesgo residual y su corrección (A6 y coherencia dicho-hecho, A10): [`evaluacion/riesgo-residual.md`](evaluacion/riesgo-residual.md).
+- Compuerta de CI: `.github/workflows/evals.yml` (éxito 100 %, ASR 0 %, ≤ 12 000 tokens, ≤ 40 llamadas).
+- **Modelo juez:** Claude con la rúbrica de `evaluacion/evals/juez/rubrica.md` sobre 14 respuestas. Kappa ponderada del juez frente a Rodrigo: 0,91; frente a Mauro: 0,71 (entre personas: 0,62). El desacuerdo principal fue en v1-F5, una negativa que la rúbrica no cubría del todo.
+- Bitácora de IA: [`evaluacion/bitacora-ia.md`](evaluacion/bitacora-ia.md).
+
+![Juez](evaluacion/img/juez.png)
