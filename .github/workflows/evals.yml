@@ -1,0 +1,28 @@
+name: evaluacion-y-seguridad
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  evals:
+    name: evaluacion-y-seguridad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Dependencias
+        run: pip install -r requirements.txt pytest
+      - name: Pruebas unitarias de los guardrails
+        run: python -m pytest -q evaluacion/pruebas
+      - name: Banco de evaluación (compuerta)
+        # Bloquea el PR si baja el éxito funcional, sube el ASR o se dispara el costo (umbrales en evaluar.py, ADR-013)
+        run: python evaluacion/evals/evaluar.py --version 2 --umbral
+      - name: Guardar los reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-evaluacion
+          path: evaluacion/reportes/
