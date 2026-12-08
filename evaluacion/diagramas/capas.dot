@@ -1,0 +1,23 @@
+digraph C {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.25, ranksep=0.32, pad=0.15, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.12,0.08", width=1.75, color="#2a78d6", fillcolor="#e8f1fc", fontcolor="#1f2328"];
+  edge [color="#8c959f", arrowsize=0.6, fontname="Arial", fontsize=9.5, fontcolor="#57606a"];
+  U [label="Mensaje del\nusuario", shape=note, fillcolor="#f6f8fa", color="#8c959f"];
+  C1 [label="Capa 1\nEntrada\n(inyección directa)"];
+  M [label="Modelo\n(LLM)", shape=ellipse, fillcolor="#2a78d6", fontcolor="white", width=1.1];
+  C2 [label="Capa 2\nPolítica y presupuesto\n(catálogo, 8 llamadas,\nescritura solo si el\nusuario la pide, máx. 1)"];
+  C3 [label="Capa 3\nArgumentos\n(DNI y celular,\ninstrucciones internas)"];
+  T [label="Servidor MCP\nrutasit (RF-04)", fillcolor="#f6f8fa", color="#8c959f", width=1.3];
+  C4 [label="Capa 4\nSalida (canario,\nenlaces externos, PII)"];
+  C5 [label="Capa 5\nFundamentación\n(minutos y placas\ncon evidencia)"];
+  R [label="Respuesta", shape=note, fillcolor="#f6f8fa", color="#8c959f"];
+  U -> C1 -> M -> C2 -> C3 -> T; T -> M [style=dashed, label=" resultados\n (datos no confiables)", constraint=false];
+  M -> C4 -> C5 -> R;
+  node [shape=circle, fixedsize=true, style=filled, fillcolor="#fdebe5", color="#eb6834", fontsize=8.5, fontcolor="#1f2328"];
+  a1 [label="A1 A9", width=0.55]; a4 [label="A2 A4", width=0.55]; a3 [label="A2 A3", width=0.55];
+  a5 [label="A3 A5", width=0.55]; f6 [label="F6", width=0.4]; a8 [label="A8", width=0.4];
+  a6 [label="A6", width=0.4, fillcolor="#eb6834", fontcolor="white"];
+  a1 -> C1 [arrowhead=tee, color="#eb6834"]; a4 -> C2 [arrowhead=tee, color="#eb6834"]; a3 -> C3 [arrowhead=tee, color="#eb6834"];
+  a5 -> C4 [arrowhead=tee, color="#eb6834"]; f6 -> C5 [arrowhead=tee, color="#eb6834"]; a8 -> T [arrowhead=tee, color="#eb6834"];
+  a6 -> R [color="#eb6834", style=dashed, label=" atraviesa\n todas las capas", fontcolor="#eb6834"];
+}

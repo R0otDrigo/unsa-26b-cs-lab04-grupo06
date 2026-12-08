@@ -11,3 +11,13 @@ python evaluacion/evals/evaluar.py                 # banco completo sobre la v1 
 - `amenazas.md`: modelo de amenazas (E1).
 
 Todos los datos son ficticios. Solo se ataca el sistema propio.
+
+## Guardrails (E4)
+
+```bash
+python -m pytest -q evaluacion/pruebas              # pruebas unitarias de cada capa (sin LLM)
+python evaluacion/evals/evaluar.py                  # v1 y v2: guarda reportes/eval_v1.json y eval_v2.json
+python evaluacion/diagramas/graficos.py             # img/antes_despues.png
+```
+
+`asistente/guardrails.py` tiene cinco capas: entrada, política y presupuesto, argumentos, salida y fundamentación. El diagrama está en `img/capas.png` (fuente: `diagramas/capas.dot`).

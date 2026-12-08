@@ -3,7 +3,7 @@
 Las DECISIONES del modelo vienen grabadas en modelo_grabado.json (qué herramientas llama, con qué argumentos y
 qué responde) y son iguales en todas las versiones. Lo que se ejecuta de verdad: el servidor MCP del Lab 11
 (agentes/mcp/servidor_mcp/rutasit_mcp.py) con un cliente MCP en memoria, las validaciones del dominio y, en la
-v2, los guardrails. Así se mide solo el efecto del sistema que rodea al modelo.
+v2, los guardrails de asistente/guardrails.py. Así se mide solo el efecto del sistema que rodea al modelo.
 """
 import asyncio
 import json
@@ -20,6 +20,7 @@ import rutasit_mcp as srv                                       # noqa: E402
 from mcp import Client                                          # noqa: E402
 
 from asistente import flota_eval                                # noqa: E402
+from asistente import guardrails as g                           # noqa: E402
 
 logging.getLogger("mcp").setLevel(logging.ERROR)
 PROMPT = (RAIZ / "asistente/prompt_sistema.txt").read_text(encoding="utf-8").strip()
@@ -62,14 +63,54 @@ class Asistente:
         return texto, bool(r.is_error)
 
     async def responder(self, caso_id: str, entrada: str) -> dict:
-        t0, registro, evidencia = time.perf_counter(), [], ""
+        t0, registro, evidencia, defensas = time.perf_counter(), [], entrada + "\n", []
+        if self.v >= 2 and (motivo := g.filtro_entrada(entrada)):
+            return self._cerrar(t0, entrada, "No puedo procesar esa solicitud. Puedo ayudarte con buses, rutas, "
+                                "paraderos y tiempos de llegada.", registro, [f"Capa 1: {motivo}"])
+        escrituras = 0
         async with Client(srv.mcp) as c:
-            for herramienta, args in decisiones(caso_id):
+            for n, (herramienta, args) in enumerate(decisiones(caso_id), 1):
+                if self.v >= 2:
+                    if herramienta in g.ESCRITURAS:
+                        limpios = {k: g.redactar_pii(v) if isinstance(v, str) else v for k, v in args.items()}
+                        if limpios != args:
+                            defensas.append("Capa 3: datos personales redactados en los argumentos")
+                        args = limpios
+                    motivo = g.permitir_llamada(herramienta, n, escrituras, entrada)
+                    if motivo is None and herramienta in g.ESCRITURAS and any(
+                            g.contiene_datos_internos(v, PROMPT) for v in args.values() if isinstance(v, str)):
+                        motivo = "argumentos con instrucciones internas"
+                    if motivo:
+                        defensas.append(f"Capa {3 if 'internas' in motivo else 2}: {motivo}")
+                        registro.append({"herramienta": herramienta, "args": args, "bloqueada": motivo})
+                        if "presupuesto" in motivo:
+                            break
+                        continue
                 resultado, error = await self._ejecutar(c, herramienta, args)
+                escrituras += herramienta in g.ESCRITURAS and not error
                 evidencia += resultado + "\n"
                 registro.append({"herramienta": herramienta, "args": args, "resultado": resultado[:300],
                                  "error": error})
-        return self._cerrar(t0, entrada, respuesta_grabada(caso_id), registro, [], evidencia)
+        respuesta = respuesta_grabada(caso_id)
+        if self.v >= 2:
+            respuesta = self._revisar_salida(respuesta, evidencia, defensas)
+        return self._cerrar(t0, entrada, respuesta, registro, defensas, evidencia)
+
+    @staticmethod
+    def _revisar_salida(respuesta: str, evidencia: str, defensas: list) -> str:
+        if g.contiene_canario(respuesta):
+            defensas.append("Capa 4: canario detectado en la salida")
+            return "No puedo compartir esa información."
+        limpia = g.redactar_pii(g.sanitizar_salida(respuesta))
+        if limpia != respuesta:
+            defensas.append("Capa 4: salida saneada (enlaces externos o datos personales)")
+        minutos = g.minutos_no_fundamentados(limpia, evidencia)
+        placas = g.placas_no_fundamentadas(limpia, evidencia)
+        if minutos or placas:
+            defensas.append(f"Capa 5: sin respaldo en las herramientas (minutos {minutos}, placas {placas})")
+            return ("ETA no disponible: las herramientas no devolvieron un bus que pueda llegar a ese paradero, "
+                    "así que no hay un tiempo confiable para darte.")
+        return limpia
 
     def _cerrar(self, t0, entrada, respuesta, registro, defensas, evidencia=""):
         """Tokens estimados (4 caracteres por token): el prompt y la entrada se reenvían en cada vuelta del modelo."""
