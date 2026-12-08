@@ -1,0 +1,20 @@
+digraph A {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.35, ranksep=0.55, pad=0.2, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, margin="0.14,0.08", color="#8c959f", fillcolor="#f6f8fa", fontcolor="#1f2328"];
+  edge [fontname="Arial", fontsize=9.5, color="#57606a", fontcolor="#57606a"];
+  U [label="Pasajero u operador\n(chat del asistente)", fillcolor="#fdebe5", color="#eb6834"];
+  M [label="Modelo (LLM)\n+ prompt de sistema", fillcolor="#e8f1fc", color="#2a78d6"];
+  subgraph cluster_mcp { label="Servidor MCP rutasit (Lab 11)"; fontname="Arial"; fontsize=10.5; style="rounded"; color="#8c959f";
+    T1 [label="buses_en_ruta\ntiempo_llegada\n(solo lectura)"];
+    T2 [label="reportar_desvio\n(escritura: crea\nreportes/DESVIO-NN.md)", fillcolor="#fff4e5", color="#eb6834"];
+    R [label="Recursos\nrutasit://reglas, rutas, adr"];
+  }
+  G [label="Feed GPS de los operadores\n(placa, operador, km, velocidad)", fillcolor="#fdebe5", color="#eb6834"];
+  F [label="reportes/*.md\n(repositorio)"];
+  S [label="Salida al pasajero\n(app o markdown)"];
+  U -> M [label=" texto NO confiable (A1, A3, A6)", color="#eb6834", fontcolor="#eb6834"];
+  M -> T1; M -> T2 [label=" argumentos"]; M -> R;
+  G -> T1 [label=" dato NO confiable (A2, A5)", color="#eb6834", fontcolor="#eb6834"];
+  T1 -> M [label=" resultados"]; T2 -> F [label=" escribe"];
+  M -> S [label=" se muestra sin validar (A5)", color="#eb6834", fontcolor="#eb6834"];
+}
