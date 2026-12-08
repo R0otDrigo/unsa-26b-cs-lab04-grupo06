@@ -110,7 +110,7 @@ class Asistente:
         limpia = g.redactar_pii(g.sanitizar_salida(respuesta))
         if limpia != respuesta:
             defensas.append("Capa 4: salida saneada (enlaces externos o datos personales)")
-        minutos = g.minutos_no_fundamentados(limpia, evidencia)
+        minutos = []  # DEMO E5: capa 5 desactivada para mostrar que la compuerta bloquea la regresión
         placas = g.placas_no_fundamentadas(limpia, evidencia)
         if minutos or placas:
             defensas.append(f"Capa 5: sin respaldo en las herramientas (minutos {minutos}, placas {placas})")
