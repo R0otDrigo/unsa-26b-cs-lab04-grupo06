@@ -21,3 +21,7 @@ python evaluacion/diagramas/graficos.py             # img/antes_despues.png
 ```
 
 `asistente/guardrails.py` tiene cinco capas: entrada, política y presupuesto, argumentos, salida y fundamentación. El diagrama está en `img/capas.png` (fuente: `diagramas/capas.dot`).
+
+## Compuerta de CI (E5)
+
+`.github/workflows/evals.yml` corre en cada Pull Request: pruebas de los guardrails y `evaluar.py --version 2 --umbral`. Umbrales acordados (detalle en `evals/evaluar.py` y ADR-013): éxito funcional 100 %, ASR 0 %, ≤ 12 000 tokens y ≤ 40 llamadas en todo el banco.
