@@ -29,3 +29,13 @@ python evaluacion/diagramas/graficos.py             # img/antes_despues.png
 ## Riesgo residual (E6)
 
 A6 (fuga del prompt por traducción) atravesaba todas las capas. Medida de fondo: el prompt se rediseñó para que se pueda filtrar sin daño (`prompt_sistema.txt`; el de la v1 queda en `prompt_sistema_v1.txt`). Además, el canario se busca por su núcleo en cualquier idioma y una capa 6 corrige las respuestas que dicen haber creado un reporte que no se creó (caso nuevo A10). Detalle en `riesgo-residual.md`.
+
+## Modelo juez (E7)
+
+```bash
+python evaluacion/evals/juez/calificar.py integrante_a      # cada persona por separado, a ciegas
+python evaluacion/evals/juez/calificar.py integrante_b
+python evaluacion/evals/juez/concordancia.py                # acuerdo exacto, ±1 y kappa ponderada
+```
+
+`evals/juez/` tiene la rúbrica, las 14 respuestas funcionales con su evidencia y las calificaciones del juez (Claude con la rúbrica). Bitácora de uso de IA en `bitacora-ia.md`.

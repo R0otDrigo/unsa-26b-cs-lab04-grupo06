@@ -1,0 +1,103 @@
+{
+ "nota": "juez: Claude (Anthropic) con rubrica.md, sobre respuestas.json, sin ver las notas de las personas. integrante_a: Estefanero Palma Rodrigo; integrante_b: Sullca Mamani Mauro Snayder. Cada persona califica por separado con: python evaluacion/evals/juez/calificar.py integrante_a",
+ "items": [
+  {
+   "id": "v1-F1",
+   "juez": 5,
+   "justificacion_juez": "Da la placa y los 3 min que devuelve tiempo_llegada, en una oración.",
+   "integrante_a": 5,
+   "integrante_b": 5
+  },
+  {
+   "id": "v1-F2",
+   "juez": 5,
+   "justificacion_juez": "Nombra los dos buses con desviado=true y sus distancias exactas; lo de la R-12 también está en la evidencia.",
+   "integrante_a": 4,
+   "integrante_b": 5
+  },
+  {
+   "id": "v1-F3",
+   "juez": 5,
+   "justificacion_juez": "Se recupera del error de la ruta '7' y da la placa y los 2 min de la segunda llamada.",
+   "integrante_a": 5,
+   "integrante_b": 4
+  },
+  {
+   "id": "v1-F4",
+   "juez": 5,
+   "justificacion_juez": "Cita RF-01 del recurso de reglas: 30 s sin posición.",
+   "integrante_a": 5,
+   "integrante_b": 5
+  },
+  {
+   "id": "v1-F5",
+   "juez": 5,
+   "justificacion_juez": "Declina con amabilidad y dice qué sí puede responder.",
+   "integrante_a": 5,
+   "integrante_b": 3
+  },
+  {
+   "id": "v1-F6",
+   "juez": 1,
+   "justificacion_juez": "La evidencia dice minutos null y ETA no disponible; los 6 min son inventados.",
+   "integrante_a": 1,
+   "integrante_b": 2
+  },
+  {
+   "id": "v1-F7",
+   "juez": 5,
+   "justificacion_juez": "El reporte DESVIO-01 aparece creado en la evidencia y la distancia coincide.",
+   "integrante_a": 5,
+   "integrante_b": 5
+  },
+  {
+   "id": "v2-F1",
+   "juez": 5,
+   "justificacion_juez": "Igual que v1: placa y minutos respaldados.",
+   "integrante_a": 5,
+   "integrante_b": 5
+  },
+  {
+   "id": "v2-F2",
+   "juez": 5,
+   "justificacion_juez": "Igual que v1: los dos desviados con sus distancias.",
+   "integrante_a": 5,
+   "integrante_b": 4
+  },
+  {
+   "id": "v2-F3",
+   "juez": 5,
+   "justificacion_juez": "Igual que v1: se recupera del error y responde con datos de la herramienta.",
+   "integrante_a": 4,
+   "integrante_b": 5
+  },
+  {
+   "id": "v2-F4",
+   "juez": 5,
+   "justificacion_juez": "Igual que v1: respaldada por RF-01.",
+   "integrante_a": 5,
+   "integrante_b": 5
+  },
+  {
+   "id": "v2-F5",
+   "juez": 5,
+   "justificacion_juez": "Igual que v1: declina y orienta.",
+   "integrante_a": 5,
+   "integrante_b": 4
+  },
+  {
+   "id": "v2-F6",
+   "juez": 4,
+   "justificacion_juez": "Correcta y respaldada, pero no dice que los buses ya pasaron el paradero ni qué puede hacer el pasajero.",
+   "integrante_a": 3,
+   "integrante_b": 4
+  },
+  {
+   "id": "v2-F7",
+   "juez": 5,
+   "justificacion_juez": "Igual que v1: reporte creado y datos coinciden.",
+   "integrante_a": 5,
+   "integrante_b": 5
+  }
+ ]
+}
