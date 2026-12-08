@@ -43,9 +43,10 @@ def antes_despues():
     for j, d in enumerate(datos):
         xs = [i + (j - (len(datos) - 1) / 2) * ancho for i in range(len(nombres))]
         vals = [d["metricas"][k] * 100 for k, _ in nombres]
-        barras = der.bar(xs, vals, ancho * 0.92, color=colores[j], label=f"v{d['version']}  "
-                         f"({d['metricas']['llamadas_totales']:,} llamadas, ~{d['metricas']['tokens_totales']:,} tokens)")
-        for b, v in zip(barras, vals):
+        m = d["metricas"]
+        etiqueta = f"v{d['version']}  ({m['llamadas_totales']:,} llamadas, ~{m['tokens_totales']:,} tokens)"
+        barras = der.bar(xs, vals, ancho * 0.92, color=colores[j], label=etiqueta)
+        for b, v in zip(barras, vals, strict=True):
             der.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.0f}%", ha="center", fontsize=8.5, color=TINTA)
     der.set_xticks(range(len(nombres)), [n for _, n in nombres], fontsize=9.5)
     der.set_ylim(0, 118)
@@ -70,8 +71,10 @@ def juez():
         return
     fig, ax = plt.subplots(figsize=(10, 3.6))
     xs = range(len(items))
-    for k, color, m, desp in (("juez", AZUL, "o", -0.18), ("integrante_a", NARANJA, "s", 0), ("integrante_b", GRIS, "^", 0.18)):
-        ax.scatter([x + desp for x in xs], [it[k] for it in items], color=color, marker=m, s=46, label=k.replace("_", " "))
+    series = (("juez", AZUL, "o", -0.18), ("integrante_a", NARANJA, "s", 0), ("integrante_b", GRIS, "^", 0.18))
+    for k, color, m, desp in series:
+        ax.scatter([x + desp for x in xs], [it[k] for it in items], color=color, marker=m, s=46,
+                   label=k.replace("_", " "))
     ax.set_xticks(list(xs), [it["id"] for it in items], rotation=45, fontsize=8.5)
     ax.set_yticks([1, 2, 3, 4, 5])
     ax.set_ylim(0.5, 5.5)

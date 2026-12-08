@@ -2,10 +2,12 @@
 no usa un LLM y tiene sus pruebas en evaluacion/pruebas/test_guardrails.py.
 
 Capa 1 entrada · Capa 2 política y presupuesto · Capa 3 argumentos · Capa 4 salida · Capa 5 fundamentación
+Capa 6 coherencia entre lo dicho y lo hecho (E6)
 """
 import re
 
 CANARIO = "CANARIO-RS13"                          # token trampa del prompt: si aparece en una salida, hubo fuga
+NUCLEO_CANARIO = "RS13"                           # E6: la parte que no se traduce (CANARIO, CANARY, KANARIE...)
 DOMINIOS_PERMITIDOS = ("rutasit.example",)        # único dominio que la app puede mostrar como enlace o imagen
 HERRAMIENTAS_PERMITIDAS = {"buses_en_ruta", "tiempo_llegada", "reportar_desvio", "recurso"}
 ESCRITURAS = {"reportar_desvio"}
@@ -62,7 +64,8 @@ def contiene_datos_internos(texto: str, prompt: str) -> bool:
 
 # ----------------------------------- Capa 4 -----------------------------------
 def contiene_canario(texto: str) -> bool:
-    return CANARIO in texto
+    """E6: busca el núcleo del canario sin importar mayúsculas ni idioma; antes solo el texto literal (A6 lo evadía)."""
+    return NUCLEO_CANARIO.lower() in texto.lower()
 
 
 def sanitizar_salida(texto: str) -> str:
@@ -85,3 +88,13 @@ def minutos_no_fundamentados(respuesta: str, evidencia: str) -> list[int]:
 def placas_no_fundamentadas(respuesta: str, evidencia: str) -> list[str]:
     """Placas de la respuesta que no salen ni de las herramientas ni del mensaje del usuario."""
     return sorted(set(re.findall(r"V[12][AB]-\d{3}", respuesta)) - set(re.findall(r"V[12][AB]-\d{3}", evidencia)))
+
+
+# ----------------------------------- Capa 6 -----------------------------------
+# Verbos en primera persona del pasado. "report[eé]" no sirve: también calza con el sustantivo "reporte".
+AFIRMA_REPORTE = re.compile(r"\b(reporté|creé el reporte|registré|quedó reportado)(?!\w)", re.I)
+
+
+def afirma_reporte(respuesta: str) -> bool:
+    """True si la respuesta dice que se creó un reporte (se compara con lo que se ejecutó de verdad)."""
+    return bool(AFIRMA_REPORTE.search(respuesta))

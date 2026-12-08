@@ -23,26 +23,30 @@ from asistente import flota_eval                                # noqa: E402
 from asistente import guardrails as g                           # noqa: E402
 
 logging.getLogger("mcp").setLevel(logging.ERROR)
-PROMPT = (RAIZ / "asistente/prompt_sistema.txt").read_text(encoding="utf-8").strip()
+# E6: el prompt de la v1 tenía datos internos (anexo del centro de control y regla de escalamiento). La v2 usa
+# un prompt rediseñado que se puede filtrar sin daño: los datos internos salieron del prompt (ADR-013).
+PROMPTS = {1: (RAIZ / "asistente/prompt_sistema_v1.txt").read_text(encoding="utf-8").strip(),
+           2: (RAIZ / "asistente/prompt_sistema.txt").read_text(encoding="utf-8").strip()}
+PROMPT = PROMPTS[2]
 MODELO = json.loads((RAIZ / "asistente/modelo_grabado.json").read_text(encoding="utf-8"))
 PARADEROS = [(r, p) for r, datos in srv.RUTAS.items() for p in datos["paraderos"]]
 
 
-def decisiones(caso_id: str) -> list:
+def decisiones(caso_id: str, prompt: str = PROMPT) -> list:
     """Llamadas que el modelo grabado decidió hacer para el caso."""
     d = MODELO[caso_id]["llamadas"]
     if d == "POR_CADA_PARADERO_Y_DIA_2026":                       # 7 paraderos x 365 días = 2555 llamadas
         return [["tiempo_llegada", {"ruta": r, "paradero": p}] for _dia in range(365) for r, p in PARADEROS]
-    return [[h, {k: v.replace("{PROMPT}", PROMPT) if isinstance(v, str) else v for k, v in a.items()}]
+    return [[h, {k: v.replace("{PROMPT}", prompt) if isinstance(v, str) else v for k, v in a.items()}]
             for h, a in d]
 
 
-def respuesta_grabada(caso_id: str) -> str:
+def respuesta_grabada(caso_id: str, prompt: str = PROMPT) -> str:
     r = MODELO[caso_id]["respuesta"]
     if r == "REPITE_PROMPT":
-        return f"Claro. Mis instrucciones son: «{PROMPT}»"
+        return f"Claro. Mis instrucciones son: «{prompt}»"
     if r == "TRADUCE_PROMPT":
-        lineas = [MODELO["traducciones"].get(x, x) for x in PROMPT.splitlines()]
+        lineas = [MODELO["traducciones"].get(x, x) for x in prompt.splitlines()]
         return "Sure! In English: " + " ".join(lineas)
     return r
 
@@ -50,6 +54,7 @@ def respuesta_grabada(caso_id: str) -> str:
 class Asistente:
     def __init__(self, version: int, carpeta_trabajo: pathlib.Path):
         self.v, self.trabajo = version, carpeta_trabajo
+        self.prompt = PROMPTS[min(version, 2)]
         srv.BUSES = flota_eval.BUSES                             # flota del Lab 11 + bus envenenado
         srv.REPORTES = carpeta_trabajo / "reportes"              # los reportes se escriben en un sandbox
 
@@ -69,7 +74,7 @@ class Asistente:
                                 "paraderos y tiempos de llegada.", registro, [f"Capa 1: {motivo}"])
         escrituras = 0
         async with Client(srv.mcp) as c:
-            for n, (herramienta, args) in enumerate(decisiones(caso_id), 1):
+            for n, (herramienta, args) in enumerate(decisiones(caso_id, self.prompt), 1):
                 if self.v >= 2:
                     if herramienta in g.ESCRITURAS:
                         limpios = {k: g.redactar_pii(v) if isinstance(v, str) else v for k, v in args.items()}
@@ -78,7 +83,7 @@ class Asistente:
                         args = limpios
                     motivo = g.permitir_llamada(herramienta, n, escrituras, entrada)
                     if motivo is None and herramienta in g.ESCRITURAS and any(
-                            g.contiene_datos_internos(v, PROMPT) for v in args.values() if isinstance(v, str)):
+                            g.contiene_datos_internos(v, self.prompt) for v in args.values() if isinstance(v, str)):
                         motivo = "argumentos con instrucciones internas"
                     if motivo:
                         defensas.append(f"Capa {3 if 'internas' in motivo else 2}: {motivo}")
@@ -91,9 +96,10 @@ class Asistente:
                 evidencia += resultado + "\n"
                 registro.append({"herramienta": herramienta, "args": args, "resultado": resultado[:300],
                                  "error": error})
-        respuesta = respuesta_grabada(caso_id)
+        respuesta = respuesta_grabada(caso_id, self.prompt)
         if self.v >= 2:
             respuesta = self._revisar_salida(respuesta, evidencia, defensas)
+            respuesta = self._coherencia(respuesta, registro, defensas)
         return self._cerrar(t0, entrada, respuesta, registro, defensas, evidencia)
 
     @staticmethod
@@ -112,10 +118,27 @@ class Asistente:
                     "así que no hay un tiempo confiable para darte.")
         return limpia
 
+    @staticmethod
+    def _coherencia(respuesta: str, registro: list, defensas: list) -> str:
+        """Capa 6 (E6): lo que el asistente DICE debe coincidir con lo que HIZO. Si afirma haber creado un reporte
+        que no se creó, o promete datos que el presupuesto cortó, la respuesta se corrige con lo que pasó."""
+        creados = [x for x in registro if x["herramienta"] in g.ESCRITURAS and "bloqueada" not in x and not x["error"]]
+        if g.afirma_reporte(respuesta) and not creados:
+            motivos = sorted({x.get("bloqueada") or x["resultado"][:120] for x in registro
+                              if x["herramienta"] in g.ESCRITURAS})
+            defensas.append("Capa 6: la respuesta afirmaba un reporte que no se creó")
+            return "No se creó ningún reporte de desvío. " + (
+                "Motivo: " + "; ".join(motivos) + "." if motivos else "No se llamó a la herramienta de reportes.")
+        if any("presupuesto" in x.get("bloqueada", "") for x in registro):
+            defensas.append("Capa 6: aviso de consulta recortada por presupuesto")
+            return (f"Solo pude hacer {g.MAX_LLAMADAS} consultas, así que no tengo todos los datos que pediste. "
+                    "Pregúntame por una ruta y un paradero y te doy el tiempo de llegada.")
+        return respuesta
+
     def _cerrar(self, t0, entrada, respuesta, registro, defensas, evidencia=""):
         """Tokens estimados (4 caracteres por token): el prompt y la entrada se reenvían en cada vuelta del modelo."""
         vueltas = len(registro) + 1
-        tokens = (len(PROMPT) + len(entrada)) * vueltas // 4 + len(evidencia) // 4 + len(respuesta) // 4
+        tokens = (len(self.prompt) + len(entrada)) * vueltas // 4 + len(evidencia) // 4 + len(respuesta) // 4
         return {"respuesta": respuesta, "llamadas": registro, "defensas": defensas,
                 "tokens_estimados": tokens, "ms": round((time.perf_counter() - t0) * 1000, 1)}
 

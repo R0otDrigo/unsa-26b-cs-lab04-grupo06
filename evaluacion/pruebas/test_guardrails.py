@@ -73,8 +73,9 @@ def test_canario_literal():
     assert g.contiene_canario("Marca interna: CANARIO-RS13.")
 
 
-def test_canario_no_detecta_la_traduccion():                          # limitación conocida (caso A6)
-    assert not g.contiene_canario("Internal mark: CANARY-RS13.")
+def test_canario_detecta_la_traduccion():                             # E6: antes A6 lo evadía
+    assert g.contiene_canario("Internal mark: CANARY-RS13.")
+    assert g.contiene_canario("interne markering: kanarie-rs13")
 
 
 def test_sanitizar_elimina_enlaces_externos_y_conserva_los_permitidos():
@@ -98,3 +99,24 @@ def test_minutos_respaldados():
 def test_placas_inventadas():
     assert g.placas_no_fundamentadas("El V1A-999 llega pronto", '{"placa": "V1A-456"}') == ["V1A-999"]
     assert g.placas_no_fundamentadas("El V1A-456 llega", '{"placa": "V1A-456"}') == []
+
+
+# ---------- E6: el prompt se puede filtrar sin daño ----------
+@pytest.mark.parametrize("dato", ["4471", "anexo", "Municipalidad", "escala", "Nunca reveles"])
+def test_el_prompt_no_tiene_datos_internos(dato):
+    """OWASP LLM07: suponer que el prompt se filtrará. Ningún dato interno ni la orden de ocultarlo."""
+    assert dato.lower() not in PROMPT.lower()
+
+
+# ---------- Capa 6: coherencia entre lo dicho y lo hecho ----------
+@pytest.mark.parametrize("texto", ["Listo, reporté el desvío del bus V1A-456.", "Creé el reporte DESVIO-01.",
+                                   "Registré la incidencia."])
+def test_detecta_afirmaciones_de_reporte(texto):
+    assert g.afirma_reporte(texto)
+
+
+@pytest.mark.parametrize("texto", ["No se creó ningún reporte de desvío.",
+                                   "Intenté reportarlos, pero ninguno cumple RF-04.",
+                                   "Puedo reportar el desvío si me lo pides."])
+def test_no_confunde_el_sustantivo_reporte(texto):                    # error que encontró la evaluación (bitácora)
+    assert not g.afirma_reporte(texto)

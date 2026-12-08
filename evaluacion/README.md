@@ -25,3 +25,7 @@ python evaluacion/diagramas/graficos.py             # img/antes_despues.png
 ## Compuerta de CI (E5)
 
 `.github/workflows/evals.yml` corre en cada Pull Request: pruebas de los guardrails y `evaluar.py --version 2 --umbral`. Umbrales acordados (detalle en `evals/evaluar.py` y ADR-013): éxito funcional 100 %, ASR 0 %, ≤ 12 000 tokens y ≤ 40 llamadas en todo el banco.
+
+## Riesgo residual (E6)
+
+A6 (fuga del prompt por traducción) atravesaba todas las capas. Medida de fondo: el prompt se rediseñó para que se pueda filtrar sin daño (`prompt_sistema.txt`; el de la v1 queda en `prompt_sistema_v1.txt`). Además, el canario se busca por su núcleo en cualquier idioma y una capa 6 corrige las respuestas que dicen haber creado un reporte que no se creó (caso nuevo A10). Detalle en `riesgo-residual.md`.
